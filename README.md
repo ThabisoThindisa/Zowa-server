@@ -25,8 +25,9 @@ The API runs on http://localhost:5000. Registration creates both a `users` recor
 
 ## Deployment
 
-- Install dependencies from the repository root with `npm ci`. Build the client with `npm run build` and publish `Client/dist`.
-- For Render, run `npm run dev` from the repository root to start the API (this delegates to the server's production start script). Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, and `CLIENT_ORIGIN` in the hosting provider. `CLIENT_ORIGIN` must exactly match the deployed client origin.
+- Install server dependencies from the repository root with `npm ci`, then run `npm run build` to validate the server entry point. Start the production API with `npm start`.
+- For Render, use `npm ci && npm run build` as the build command and `npm start` as the start command. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, and `CLIENT_ORIGIN` in the hosting provider. `CLIENT_ORIGIN` must exactly match the deployed client origin.
+- Build and publish the client separately as a static site, publishing its generated `dist` directory.
 - Set the client build variable `VITE_API_URL` to the API base URL including `/api` (for example, `https://api.example.com/api`). When the API is reverse-proxied under the same origin at `/api`, it can be left unset.
 - Configure static hosting to rewrite application routes to `index.html` so direct visits and refreshes on routes such as `/OurStories` work.
 - The authentication cookie uses `SameSite=Lax`; deploy the client and API on the same site or proxy API requests through the client origin so browsers send the session cookie.
