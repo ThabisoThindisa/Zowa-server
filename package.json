@@ -2,9 +2,11 @@
   "name": "zowa-contruction",
   "private": true,
   "workspaces": [
-    "Client"
+    "Client",
+    "Server"
   ],
   "scripts": {
-    "build": "npm run build --workspace=zowa-civil-infrastructure"
+    "build": "npm run build --workspace=zowa-civil-infrastructure",
+    "dev": "npm run start --workspace=server"
   }
 }

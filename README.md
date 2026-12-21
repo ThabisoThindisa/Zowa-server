@@ -12,12 +12,11 @@ React + Express + MySQL authentication for the `zowa_civilworks` database.
 2. The tables will be Upload
 
 `Server side`
-1. Open the `Server` folder and install npm dependencies with `npm install`
-2. Run `npm run dev`
+1. From the repository root, install dependencies with `npm install`
+2. Run `npm run dev` to start the API
 
 `client side`
-1. From the repository root, install dependencies with `npm install`
-2. Run `npm run dev --workspace=zowa-civil-infrastructure`
+1. From the repository root, run `npm run dev --workspace=zowa-civil-infrastructure`
 
 
 Open http://localhost:5173.
@@ -26,8 +25,8 @@ The API runs on http://localhost:5000. Registration creates both a `users` recor
 
 ## Deployment
 
-- Build the client from the repository root with `npm ci` and `npm run build`; publish `Client/dist`.
-- Start the API from `server` with `npm ci` and `npm start`. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, and `CLIENT_ORIGIN` in the hosting provider. `CLIENT_ORIGIN` must exactly match the deployed client origin.
+- Install dependencies from the repository root with `npm ci`. Build the client with `npm run build` and publish `Client/dist`.
+- For Render, run `npm run dev` from the repository root to start the API (this delegates to the server's production start script). Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, and `CLIENT_ORIGIN` in the hosting provider. `CLIENT_ORIGIN` must exactly match the deployed client origin.
 - Set the client build variable `VITE_API_URL` to the API base URL including `/api` (for example, `https://api.example.com/api`). When the API is reverse-proxied under the same origin at `/api`, it can be left unset.
 - Configure static hosting to rewrite application routes to `index.html` so direct visits and refreshes on routes such as `/OurStories` work.
 - The authentication cookie uses `SameSite=Lax`; deploy the client and API on the same site or proxy API requests through the client origin so browsers send the session cookie.
