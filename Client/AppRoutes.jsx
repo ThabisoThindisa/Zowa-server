@@ -13,7 +13,7 @@ import ProfilePage from "./src/Pages/ProfilePage";
 import PlantHire from "./src/Pages/PlantDisplayPage";
 import PlantBOQ from "./src/Pages/PlantBOQ";
 import ServiceHire from "./src/Pages/ServiceHire";
-import MyServiceRequests from "./src/Pages/MYServiceRequests";
+import MyServiceRequests from "./src/Pages/MyServiceRequests";
 
 function AppRoutes() {
     return (
