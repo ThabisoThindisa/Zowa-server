@@ -1,0 +1,10 @@
+{
+  "name": "zowa-contruction",
+  "private": true,
+  "workspaces": [
+    "Client"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=zowa-civil-infrastructure"
+  }
+}
