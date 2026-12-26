@@ -127,11 +127,11 @@ const AddHeavyVehicleRequest = async (req, res) => {
             ].filter(Boolean).join("\n");
 
             const [result] = await connection.query(
-                `INSERT INTO heavyvehiclerequests
-                    (user_id, VehicleID, ProjectID, VehicleType, MachineryDescription,
-                     Quantity, RatePerDay, RequestPurpose, WorkLocation,
-                     RequiredStartDate, RequiredEndDate, RequestStatus)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                "INSERT INTO heavyvehiclerequests "+
+                    "(user_id, VehicleID, ProjectID, VehicleType, MachineryDescription, "+
+                     "Quantity, RatePerDay, RequestPurpose, WorkLocation, "+
+                     "RequiredStartDate, RequiredEndDate, RequestStatus) "+
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?),"
                 [
                     userId,
                     item.VehicleID,

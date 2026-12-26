@@ -1,6 +1,8 @@
 
 const { pool } = require("../config/db");
 
+
+//-----------Get all the services---------------
 const getServices = async (req, res) => {
 
     const Service_sql ="SELECT * FROM Services";
@@ -17,42 +19,59 @@ const getServices = async (req, res) => {
     }
 };
 
-const DeleteServiceRequest = async (req, res) => {
-    const requestId = Number(req.params.requestId);
-    const userId = req.auth.userId;
+//------------Get each service cartegory-----------
+const getServicesCart = async (req, res) => {
 
-    if (!Number.isInteger(requestId) || requestId <= 0) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid service request ID."
+    const Service_sql = 
+        "SELECT Category, COUNT(*) AS project_count "+
+        "FROM projects GROUP BY Category";
+    try {
+        const [rows] = await pool.query(Service_sql);
+
+        res.status(200).json(rows);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to retrieve services",
+            error: error.message
         });
     }
+};
 
+const DeleteServiceRequest = async (req, res) => {
     try {
+        const { requestId } = req.params;
+
+        if (!/^\d+$/.test(requestId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service request ID"
+            });
+        }
+
         const [result] = await pool.query(
             "DELETE FROM servicerequests WHERE RequestID = ? AND user_id = ?",
-            [requestId, userId]
+            [requestId, req.auth.userId]
         );
 
         if (result.affectedRows === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Service request not found."
+                message: "Request not found"
             });
         }
 
-        return res.status(200).json({
+        res.json({
             success: true,
-            message: "Service request deleted successfully."
+            message: "Request deleted successfully"
         });
 
     } catch (error) {
-        console.error("Service request deletion failed:", error);
         res.status(500).json({
             success: false,
-            message: "Failed to delete service request."
+            message: error.message
         });
     }
 };
 
-module.exports = { getServices,DeleteServiceRequest };
+module.exports = { getServices, DeleteServiceRequest, getServicesCart };

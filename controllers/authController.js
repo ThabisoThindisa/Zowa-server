@@ -6,6 +6,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordByteLimit = 72;
 
 const initializeAuthTable = async () => {
+  
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
         user_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -63,10 +64,11 @@ const register = async (req, res) => {
     );
     const user = {
       id: result.insertId,
-      name: `${firstName} ${lastName}`,
+      name: firstName + " " + lastName,
       firstName,
       lastName,
       email,
+      role: "client",
       phone: phone || null
     };
 
@@ -93,7 +95,7 @@ const login = async (req, res) => {
 
   try {
     const [users] = await pool.query(
-      "SELECT user_id AS id, CONCAT_WS(' ', u_first_name, u_last_name) AS name, u_email AS email, u_password_hash AS password_hash FROM users WHERE u_email = ? LIMIT 1",
+      "SELECT user_id AS id, CONCAT_WS(' ', u_first_name, u_last_name) AS name, u_email AS email, u_password_hash AS password_hash, u_role AS role FROM users WHERE u_email = ? LIMIT 1",
       [email]
     );
     const user = users[0];
@@ -103,7 +105,7 @@ const login = async (req, res) => {
 
     return res.status(200).json({
       token: createToken(user),
-      user: { id: user.id, name: user.name, email: user.email }
+      user: { id: user.id, name: user.name, email: user.email, role: user.role }
     });
   } catch (error) {
     console.error("Login failed:", error);
@@ -124,10 +126,9 @@ const GetIndividualUser = async (req, res) => {
 
   try {
     const [rows] = await pool.query(
-      `SELECT user_id, u_first_name, u_last_name, u_email, u_phone,
-              u_role, u_account_status, u_created_at, u_updated_at
-       FROM users
-       WHERE user_id = ?`,
+      "SELECT user_id, u_first_name, u_last_name, u_email, u_phone,"+
+      " u_role, u_account_status, u_created_at, u_updated_at"+
+      " FROM users WHERE user_id = ?",
       [userId]
     );
 
@@ -151,4 +152,4 @@ const GetIndividualUser = async (req, res) => {
   }
 };
 
-module.exports = { initializeAuthTable, login, register,GetIndividualUser };
+module.exports = { initializeAuthTable, login, register, GetIndividualUser };
