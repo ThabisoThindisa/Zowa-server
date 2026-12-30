@@ -4,7 +4,6 @@ const cors = require("cors");
 require("dotenv").config();
 const { connectDB } = require("./config/db");
 const initializeDatabase = require("./database/databaseSetup");
-const { initializeAuthTable } = require("./controllers/authController");
 const path = require("path");
 
 const app = express();
@@ -36,9 +35,8 @@ const startServer = async () => {
         if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32) {
             throw new Error("JWT_SECRET must be configured with at least 32 characters.");
         }
-        await initializeDatabase();
         await connectDB();
-        await initializeAuthTable();
+        await initializeDatabase();
 
         app.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);

@@ -7,7 +7,7 @@ const getServices = async (req, res) => {
 
     const Service_sql ="SELECT * FROM Services";
     try {
-        const [rows] = await pool.query(Service_sql);
+        const { rows } = await pool.query(Service_sql);
 
         res.status(200).json(rows);
 
@@ -23,10 +23,10 @@ const getServices = async (req, res) => {
 const getServicesCart = async (req, res) => {
 
     const Service_sql = 
-        "SELECT Category, COUNT(*) AS project_count "+
-        "FROM projects GROUP BY Category";
+        "SELECT \"Category\", COUNT(*) AS project_count "+
+        "FROM projects GROUP BY \"Category\"";
     try {
-        const [rows] = await pool.query(Service_sql);
+        const { rows } = await pool.query(Service_sql);
 
         res.status(200).json(rows);
 
@@ -49,12 +49,12 @@ const DeleteServiceRequest = async (req, res) => {
             });
         }
 
-        const [result] = await pool.query(
-            "DELETE FROM servicerequests WHERE RequestID = ? AND user_id = ?",
+        const result = await pool.query(
+            "DELETE FROM servicerequests WHERE \"RequestID\" = $1 AND user_id = $2",
             [requestId, req.auth.userId]
         );
 
-        if (result.affectedRows === 0) {
+        if (result.rowCount === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Request not found"

@@ -45,17 +45,17 @@ const AddServiceRequest = async (req, res) => {
     }
 
     try {
-        connection = await pool.getConnection();
-        await connection.beginTransaction();
+        connection = await pool.connect();
+        await connection.query("BEGIN");
         transactionStarted = true;
 
-        const [activeServices] = await connection.query(
-            "SELECT service_id FROM services WHERE service_status = 'Active' AND service_id IN (?)",
+        const { rows: activeServices } = await connection.query(
+            "SELECT service_id FROM services WHERE service_status = 'Active' AND service_id = ANY($1::int[])",
             [serviceIds]
         );
 
         if (activeServices.length !== serviceIds.length) {
-            await connection.rollback();
+            await connection.query("ROLLBACK");
             transactionStarted = false;
             return res.status(400).json({
                 success: false,
@@ -65,11 +65,12 @@ const AddServiceRequest = async (req, res) => {
 
         const requestIds = [];
         for (const serviceId of serviceIds) {
-            const [result] = await connection.query(
+            const result = await connection.query(
                 `INSERT INTO servicerequests
-                    (user_id, service_id, ProjectID, RequestTitle, RequestDescription,
-                     RequestLocation, RequestDate, RequestStatus)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    (user_id, service_id, "ProjectID", "RequestTitle", "RequestDescription",
+                     "RequestLocation", "RequestDate", "RequestStatus")
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 RETURNING "RequestID"`,
                 [
                     userId,
                     serviceId,
@@ -81,10 +82,10 @@ const AddServiceRequest = async (req, res) => {
                     "Pending"
                 ]
             );
-            requestIds.push(result.insertId);
+            requestIds.push(result.rows[0].RequestID);
         }
 
-        await connection.commit();
+        await connection.query("COMMIT");
         transactionStarted = false;
 
         return res.status(201).json({
@@ -96,7 +97,7 @@ const AddServiceRequest = async (req, res) => {
     } catch (error) {
         if (connection && transactionStarted) {
             try {
-                await connection.rollback();
+                await connection.query("ROLLBACK");
             } catch (rollbackError) {
                 console.error("Service request rollback failed:", rollbackError);
             }
@@ -122,15 +123,15 @@ const GetAllBOQ_byID = async (req, res) => {
   }
 
   try {
-    const [requestRows] = await pool.query(
-      `SELECT sr.RequestID, sr.service_id, sr.RequestTitle,
-              sr.RequestDescription, sr.RequestLocation, sr.RequestDate,
-              sr.RequestStatus, s.service_name, s.service_description,
+    const { rows: requestRows } = await pool.query(
+      `SELECT sr."RequestID", sr.service_id, sr."RequestTitle",
+              sr."RequestDescription", sr."RequestLocation", sr."RequestDate",
+              sr."RequestStatus", s.service_name, s.service_description,
               s.service_category
        FROM servicerequests AS sr
        LEFT JOIN services AS s ON s.service_id = sr.service_id
-       WHERE sr.user_id = ?
-       ORDER BY sr.RequestID ASC`,
+       WHERE sr.user_id = $1
+       ORDER BY sr."RequestID" ASC`,
       [userId]
     );
 

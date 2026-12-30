@@ -3,7 +3,7 @@ const { pool } = require("../config/db");
 const GetAllHeavyVehicles = async (req, res) => {
     try {
         const Vehicle_Sql = "SELECT * FROM vehicles";
-        const [vehicles] = await pool.query(Vehicle_Sql);
+        const { rows: vehicles } = await pool.query(Vehicle_Sql);
 
         res.status(200).json({
             success: true,
@@ -87,14 +87,14 @@ const AddHeavyVehicleRequest = async (req, res) => {
     let transactionStarted = false;
 
     try {
-        connection = await pool.getConnection();
-        await connection.beginTransaction();
+        connection = await pool.connect();
+        await connection.query("BEGIN");
         transactionStarted = true;
 
-        const [vehicles] = await connection.query(
-            `SELECT VehicleID, VehicleType, AvailabilityStatus, VehicleQuantity
+        const { rows: vehicles } = await connection.query(
+            `SELECT "VehicleID", "VehicleType", "AvailabilityStatus", "VehicleQuantity"
              FROM vehicles
-             WHERE VehicleID IN (?)`,
+             WHERE "VehicleID" = ANY($1::int[])`,
             [vehicleIds]
         );
         const vehiclesById = new Map(
@@ -108,7 +108,7 @@ const AddHeavyVehicleRequest = async (req, res) => {
                 vehicle.AvailabilityStatus !== "Available" ||
                 item.Quantity > Number(vehicle.VehicleQuantity)
             ) {
-                await connection.rollback();
+                await connection.query("ROLLBACK");
                 transactionStarted = false;
                 return res.status(400).json({
                     success: false,
@@ -126,12 +126,13 @@ const AddHeavyVehicleRequest = async (req, res) => {
                 requestNotes ? `Notes: ${requestNotes}` : ""
             ].filter(Boolean).join("\n");
 
-            const [result] = await connection.query(
+            const result = await connection.query(
                 "INSERT INTO heavyvehiclerequests "+
-                    "(user_id, VehicleID, ProjectID, VehicleType, MachineryDescription, "+
-                     "Quantity, RatePerDay, RequestPurpose, WorkLocation, "+
-                     "RequiredStartDate, RequiredEndDate, RequestStatus) "+
-                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?),"
+                    "(user_id, \"VehicleID\", \"ProjectID\", \"VehicleType\", \"MachineryDescription\", "+
+                     "\"Quantity\", \"RatePerDay\", \"RequestPurpose\", \"WorkLocation\", "+
+                     "\"RequiredStartDate\", \"RequiredEndDate\", \"RequestStatus\") "+
+                 "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) "+
+                 "RETURNING \"VehicleRequestID\"",
                 [
                     userId,
                     item.VehicleID,
@@ -147,10 +148,10 @@ const AddHeavyVehicleRequest = async (req, res) => {
                     "Pending"
                 ]
             );
-            vehicleRequestIds.push(result.insertId);
+            vehicleRequestIds.push(result.rows[0].VehicleRequestID);
         }
 
-        await connection.commit();
+        await connection.query("COMMIT");
         transactionStarted = false;
 
         return res.status(201).json({
@@ -161,7 +162,7 @@ const AddHeavyVehicleRequest = async (req, res) => {
     } catch (error) {
         if (connection && transactionStarted) {
             try {
-                await connection.rollback();
+                await connection.query("ROLLBACK");
             } catch (rollbackError) {
                 console.error("Plant hire request rollback failed:", rollbackError);
             }

@@ -28,7 +28,7 @@ const AddQuery = async (req, res) => {
         const sql =
             "INSERT INTO queries " +
             "(user_name, user_email, query_subject, query_message) " +
-            "VALUES (?, ?, ?, ?)";
+            "VALUES ($1, $2, $3, $4) RETURNING query_id";
 
         const values = [
             name,
@@ -37,12 +37,12 @@ const AddQuery = async (req, res) => {
             message
         ];
 
-        const [result] = await pool.query(sql, values);
+        const result = await pool.query(sql, values);
 
         return res.status(201).json({
             success: true,
             message: "Contact enquiry submitted successfully",
-            contact_id: result.insertId
+            contact_id: result.rows[0].query_id
         });
     } catch (error) {
         console.error("Contact enquiry submission failed:", error);
@@ -60,7 +60,7 @@ const RetriveQueries = async (req, res) => {
             "SELECT query_id, user_name, user_email, query_subject, " +
             "query_message, query_status, created_at " +
             "FROM queries ORDER BY created_at DESC, query_id DESC";
-        const [Queries] = await pool.query(Q_Sql);
+        const { rows: Queries } = await pool.query(Q_Sql);
 
         return res.status(200).json({
             success: true,

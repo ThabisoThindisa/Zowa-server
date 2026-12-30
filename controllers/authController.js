@@ -5,28 +5,6 @@ const { pool } = require("../config/db");
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordByteLimit = 72;
 
-const initializeAuthTable = async () => {
-  
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-        user_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        u_first_name VARCHAR(100) NOT NULL,
-        u_last_name VARCHAR(100) NOT NULL,
-        u_email VARCHAR(254) NOT NULL,
-        u_phone VARCHAR(20),
-        u_password_hash VARCHAR(255) NOT NULL,
-        u_role ENUM('admin', 'client', 'employee') NOT NULL DEFAULT 'client',
-        u_account_status ENUM('active', 'inactive', 'suspended') NOT NULL DEFAULT 'active',
-        u_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        u_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-        PRIMARY KEY (user_id),
-        UNIQUE KEY unique_users_email (u_email)
-
-    ) ENGINE=InnoDB
-`);
-};
-
 const createToken = (user) => jwt.sign(
   { name: user.name, email: user.email },
   process.env.JWT_SECRET,
@@ -58,12 +36,12 @@ const register = async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const [result] = await pool.query(
-      "INSERT INTO users (u_first_name, u_last_name, u_email, u_phone, u_password_hash) VALUES (?, ?, ?, ?, ?)",
+    const result = await pool.query(
+      "INSERT INTO users (u_first_name, u_last_name, u_email, u_phone, u_password_hash) VALUES ($1, $2, $3, $4, $5) RETURNING user_id",
       [firstName, lastName, email, phone || null, passwordHash]
     );
     const user = {
-      id: result.insertId,
+      id: result.rows[0].user_id,
       name: firstName + " " + lastName,
       firstName,
       lastName,
@@ -77,7 +55,7 @@ const register = async (req, res) => {
       user
     });
   } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") {
+    if (error.code === "23505") {
       return res.status(409).json({ message: "An account with this email already exists." });
     }
     console.error("Registration failed:", error);
@@ -94,8 +72,8 @@ const login = async (req, res) => {
   }
 
   try {
-    const [users] = await pool.query(
-      "SELECT user_id AS id, CONCAT_WS(' ', u_first_name, u_last_name) AS name, u_email AS email, u_password_hash AS password_hash, u_role AS role FROM users WHERE u_email = ? LIMIT 1",
+    const { rows: users } = await pool.query(
+      "SELECT user_id AS id, CONCAT_WS(' ', u_first_name, u_last_name) AS name, u_email AS email, u_password_hash AS password_hash, u_role AS role FROM users WHERE u_email = $1 LIMIT 1",
       [email]
     );
     const user = users[0];
@@ -125,10 +103,10 @@ const GetIndividualUser = async (req, res) => {
   }
 
   try {
-    const [rows] = await pool.query(
+    const { rows } = await pool.query(
       "SELECT user_id, u_first_name, u_last_name, u_email, u_phone,"+
       " u_role, u_account_status, u_created_at, u_updated_at"+
-      " FROM users WHERE user_id = ?",
+      " FROM users WHERE user_id = $1",
       [userId]
     );
 
@@ -152,4 +130,4 @@ const GetIndividualUser = async (req, res) => {
   }
 };
 
-module.exports = { initializeAuthTable, login, register, GetIndividualUser };
+module.exports = { login, register, GetIndividualUser };

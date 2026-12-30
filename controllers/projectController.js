@@ -3,11 +3,11 @@ const { pool } = require("../config/db");
 
 const GetAllProjects = async (req, res) => {
     try {
-        const [projects] = await pool.query(
-            "SELECT p.*, pi.ImageID, pi.ImageName, pi.ImageURL,"+
-            " pi.ImageDescription, pi.UploadedAt FROM projects"+
-            " p LEFT JOIN projectimages pi ON p.ProjectID ="+
-            " pi.ProjectID ORDER BY p.ProjectID DESC;"
+        const { rows: projects } = await pool.query(
+            "SELECT p.*, pi.\"ImageID\", pi.\"ImageName\", pi.\"ImageURL\","+
+            " pi.\"ImageDescription\", pi.\"UploadedAt\" FROM projects"+
+            " p LEFT JOIN projectimages pi ON p.\"ProjectID\" ="+
+            " pi.\"ProjectID\" ORDER BY p.\"ProjectID\" DESC;"
         );
 
         res.status(200).json({
