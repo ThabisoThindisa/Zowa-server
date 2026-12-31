@@ -198,6 +198,6 @@ INSERT INTO vehicles ("VehicleID", "VehicleName", "VehicleType", "VehicleDescrip
 ON CONFLICT ("VehicleID") DO NOTHING;
 
 SELECT setval(pg_get_serial_sequence('users', 'user_id'), COALESCE(MAX(user_id), 1), MAX(user_id) IS NOT NULL) FROM users;
-SELECT setval(pg_get_serial_sequence('projects', '"ProjectID"'), COALESCE(MAX("ProjectID"), 1), MAX("ProjectID") IS NOT NULL) FROM projects;
+SELECT setval(pg_get_serial_sequence('projects', 'ProjectID'), COALESCE(MAX("ProjectID"), 1), MAX("ProjectID") IS NOT NULL) FROM projects;
 SELECT setval(pg_get_serial_sequence('services', 'service_id'), COALESCE(MAX(service_id), 1), MAX(service_id) IS NOT NULL) FROM services;
-SELECT setval(pg_get_serial_sequence('vehicles', '"VehicleID"'), COALESCE(MAX("VehicleID"), 1), MAX("VehicleID") IS NOT NULL) FROM vehicles;
+SELECT setval(pg_get_serial_sequence('vehicles', 'VehicleID'), COALESCE(MAX("VehicleID"), 1), MAX("VehicleID") IS NOT NULL) FROM vehicles;
